@@ -25,7 +25,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str = "sqlite:///./docudetect.db"
 
     # CORS
-    CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000"
+    CORS_ORIGINS: str = "http://localhost:5173,http://localhost:3000,https://satyamkori.github.io"
 
     # Directories
     BASE_DIR: Path = Path(__file__).resolve().parent.parent.parent

@@ -10,6 +10,25 @@ import type {
 } from "../types";
 
 const TOKEN_KEY = "docudetect_token";
+const API_URL_KEY = "docudetect_api_url";
+
+export function getApiBase(): string {
+  const custom = localStorage.getItem(API_URL_KEY);
+  if (custom) return custom.replace(/\/$/, "");
+  if (import.meta.env.VITE_API_URL) return String(import.meta.env.VITE_API_URL).replace(/\/$/, "");
+  if (typeof window !== "undefined" && window.location.hostname.endsWith("github.io")) {
+    return "http://localhost:8000/api";
+  }
+  return "/api";
+}
+
+export function setApiBase(url: string | null): void {
+  if (url && url.trim()) {
+    localStorage.setItem(API_URL_KEY, url.trim().replace(/\/$/, ""));
+  } else {
+    localStorage.removeItem(API_URL_KEY);
+  }
+}
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -35,9 +54,11 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
   let res: Response;
   try {
-    res = await fetch(`/api${path}`, { ...init, headers });
+    res = await fetch(`${getApiBase()}${path}`, { ...init, headers });
   } catch {
-    throw new Error("Cannot reach backend API. Ensure the backend server (port 8000) is running.");
+    throw new Error(
+      `Cannot reach backend API (${getApiBase()}). Ensure the backend server is running.`
+    );
   }
   if (!res.ok) {
     let detail =
@@ -112,7 +133,7 @@ export const api = {
   },
   async downloadPdfReport(id: string, filename: string): Promise<void> {
     const token = getStoredToken();
-    const res = await fetch(`/api/documents/${id}/report.pdf`, {
+    const res = await fetch(`${getApiBase()}/documents/${id}/report.pdf`, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     if (!res.ok) {

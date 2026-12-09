@@ -1,6 +1,7 @@
 # DocuDetect AI — Document Authenticity & AI Content Forensics Platform
 
-**Quick Links:** [Open Web App (`localhost:3000`)](http://localhost:3000/) • [Direct Document Upload](http://localhost:3000/upload) • [API Docs (`Swagger`)](http://localhost:8000/docs) • [GitHub Repository](https://github.com/satyamkori/docudetect-ai)
+**Live Web App:** [https://satyamkori.github.io/docudetect-ai/](https://satyamkori.github.io/docudetect-ai/)  
+**Local Docker Stack:** `http://localhost:3000/` (Frontend) • `http://localhost:8000/docs` (FastAPI Swagger) • [Architecture](ARCHITECTURE.md) • [Deployment Guide](DEPLOYMENT.md)
 
 **DocuDetect AI** is a modular, explainable AI document forensics platform for analyzing documents (PDF, DOCX, TXT, JPG, JPEG, PNG, scanned documents, and mixed text+image documents) for signals associated with AI-generated writing, synthetic imagery, and structural/metadata anomalies.
 
