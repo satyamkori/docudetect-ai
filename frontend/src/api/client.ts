@@ -33,7 +33,7 @@ export function getApiBase(): string {
   if (custom) return normalizeApiUrl(custom);
   if (import.meta.env.VITE_API_URL) return normalizeApiUrl(String(import.meta.env.VITE_API_URL));
   if (typeof window !== "undefined" && window.location.hostname.endsWith("github.io")) {
-    return "http://localhost:8000/api";
+    return "https://docudetect-ai.onrender.com/api";
   }
   return "/api";
 }
