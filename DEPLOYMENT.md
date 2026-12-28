@@ -79,11 +79,16 @@ Evaluation outputs (`evaluation_metrics.json`) report **Precision, Recall, F1, R
 
 ---
 
-## 4. Hugging Face Spaces (Docker Space) Deployment
+## 4. Always-On Public Cloud Deployment (Accessible to Anyone)
 
-1. Create a new **Docker Space** on Hugging Face Spaces.
-2. Push the `docudetect-ai` repository with a single combined `Dockerfile` or deploy `backend` + built `frontend/dist` served via FastAPI `StaticFiles`, setting:
-   - `SECRET_KEY` (Space Secret)
-   - `GEMINI_API_KEY` (Space Secret, optional)
-   - `DATABASE_URL` (managed Postgres connection string or persistent `/data/docudetect.db` volume)
-3. Mount trained artifacts under `/app/models/text_detector` and `/app/models/image_detector` or pull them at startup from a private HF Model repo.
+GitHub Pages (`https://satyamkori.github.io/docudetect-ai/`) only hosts static frontend assets. To make the full platform (FastAPI + PostgreSQL + ML + RAG) accessible 24/7 to external users from one public HTTPS URL:
+
+### Option A: 1-Click Render Blueprint (`render.yaml`)
+1. Push/connect `satyamkori/docudetect-ai` on [Render](https://render.com) → **New Blueprint Instance**.
+2. Render automatically reads `render.yaml`, provisions a managed PostgreSQL database (`docudetect-db`), builds the unified root `Dockerfile` (serving both the React Light UI and FastAPI `/api`), and exposes a permanent `https://docudetect-ai.onrender.com` URL.
+3. Share either the Render URL directly or `https://satyamkori.github.io/docudetect-ai/?api=https://your-service.onrender.com/api`.
+
+### Option B: Hugging Face Spaces (Free 16 GB RAM Docker Space)
+1. Create a new **Docker Space** on Hugging Face Spaces and push this repository (`Dockerfile` at root defaults to `PORT=7860`).
+2. Set Space Secrets: `SECRET_KEY`, optional `GEMINI_API_KEY`, and `DATABASE_URL` (or persistent storage SQLite).
+3. Your full app + API runs 24/7 at `https://<username>-docudetect-ai.hf.space`.

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
-import { api } from "../api/client";
+import { Server, ShieldCheck } from "lucide-react";
+import { api, getApiBase, setApiBase } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { usePendingUpload } from "../context/PendingUploadContext";
 import { PublicNav } from "../components/layout/PublicNav";
@@ -16,6 +16,9 @@ export function AuthPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [showApiConfig, setShowApiConfig] = useState(false);
+  const [apiUrlInput, setApiUrlInput] = useState(() => getApiBase());
+  const [apiSaved, setApiSaved] = useState(false);
 
   const { login, register } = useAuth();
   const { pendingFile, setPendingFile } = usePendingUpload();
@@ -160,6 +163,49 @@ export function AuthPage() {
                 : "Create Account"}
             </button>
           </form>
+
+          <div className="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800">
+            <button
+              type="button"
+              onClick={() => setShowApiConfig((v) => !v)}
+              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 hover:text-indigo-600 dark:text-slate-400"
+            >
+              <Server className="h-3.5 w-3.5" />
+              Backend API: <span className="font-mono">{getApiBase()}</span> (Configure)
+            </button>
+
+            {showApiConfig && (
+              <div className="mt-2.5 space-y-2 rounded-xl bg-slate-50 dark:bg-slate-950 p-3 border border-slate-200 dark:border-slate-800 text-xs">
+                <p className="text-[11px] text-slate-500">
+                  Enter a deployed FastAPI backend URL (e.g. Render or Hugging Face Spaces) to use from GitHub Pages:
+                </p>
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={apiUrlInput}
+                    onChange={(e) => {
+                      setApiUrlInput(e.target.value);
+                      setApiSaved(false);
+                    }}
+                    placeholder="https://your-backend.onrender.com/api"
+                    className="flex-1 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setApiBase(apiUrlInput);
+                      setApiSaved(true);
+                      setError(null);
+                    }}
+                    className="rounded-lg bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-xs font-semibold text-white dark:text-slate-900"
+                  >
+                    Save
+                  </button>
+                </div>
+                {apiSaved && <p className="text-[11px] text-emerald-600">Backend API endpoint updated.</p>}
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -12,10 +12,26 @@ import type {
 const TOKEN_KEY = "docudetect_token";
 const API_URL_KEY = "docudetect_api_url";
 
+function normalizeApiUrl(raw: string): string {
+  const trimmed = raw.trim().replace(/\/+$/, "");
+  if (!trimmed) return "";
+  return trimmed.endsWith("/api") ? trimmed : `${trimmed}/api`;
+}
+
 export function getApiBase(): string {
+  if (typeof window !== "undefined") {
+    const paramApi = new URLSearchParams(window.location.search).get("api");
+    if (paramApi) {
+      const normalized = normalizeApiUrl(paramApi);
+      if (normalized) {
+        localStorage.setItem(API_URL_KEY, normalized);
+        return normalized;
+      }
+    }
+  }
   const custom = localStorage.getItem(API_URL_KEY);
-  if (custom) return custom.replace(/\/$/, "");
-  if (import.meta.env.VITE_API_URL) return String(import.meta.env.VITE_API_URL).replace(/\/$/, "");
+  if (custom) return normalizeApiUrl(custom);
+  if (import.meta.env.VITE_API_URL) return normalizeApiUrl(String(import.meta.env.VITE_API_URL));
   if (typeof window !== "undefined" && window.location.hostname.endsWith("github.io")) {
     return "http://localhost:8000/api";
   }
@@ -24,7 +40,7 @@ export function getApiBase(): string {
 
 export function setApiBase(url: string | null): void {
   if (url && url.trim()) {
-    localStorage.setItem(API_URL_KEY, url.trim().replace(/\/$/, ""));
+    localStorage.setItem(API_URL_KEY, normalizeApiUrl(url));
   } else {
     localStorage.removeItem(API_URL_KEY);
   }
