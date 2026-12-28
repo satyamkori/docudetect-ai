@@ -27,9 +27,16 @@ RUN pip install --no-cache-dir --default-timeout=180 --retries=5 -r requirements
 COPY backend/ .
 COPY --from=frontend-builder /frontend/dist /app/static_frontend
 
-RUN mkdir -p /app/storage/uploads /app/storage/reports /app/storage/rag_index /app/models
+# Run as non-root uid 1000 with writable storage/models/cache for Hugging Face Spaces
+RUN useradd -m -u 1000 appuser \
+    && mkdir -p /app/storage/uploads /app/storage/reports /app/storage/rag_index /app/models \
+    && chown -R appuser:appuser /app
 
-ENV PORT=7860
+USER appuser
+ENV HOME=/home/appuser \
+    HF_HOME=/home/appuser/.cache/huggingface \
+    PORT=7860
+
 EXPOSE 7860
 
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}"]
