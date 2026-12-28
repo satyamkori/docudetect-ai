@@ -83,10 +83,11 @@ Evaluation outputs (`evaluation_metrics.json`) report **Precision, Recall, F1, R
 
 GitHub Pages (`https://satyamkori.github.io/docudetect-ai/`) only hosts static frontend assets. To make the full platform (FastAPI + PostgreSQL + ML + RAG) accessible 24/7 to external users from one public HTTPS URL:
 
-### Option A: 1-Click Render Blueprint (`render.yaml`)
-1. Push/connect `satyamkori/docudetect-ai` on [Render](https://render.com) → **New Blueprint Instance**.
-2. Render automatically reads `render.yaml`, provisions a managed PostgreSQL database (`docudetect-db`), builds the unified root `Dockerfile` (serving both the React Light UI and FastAPI `/api`), and exposes a permanent `https://docudetect-ai.onrender.com` URL.
-3. Share either the Render URL directly or `https://satyamkori.github.io/docudetect-ai/?api=https://your-service.onrender.com/api`.
+### Option A: 1-Click Free-Tier Render Blueprint (`render.yaml` + `Dockerfile.lite`)
+1. Push/connect `satyamkori/docudetect-ai` on [Render](https://render.com) → **New Blueprint Instance** (or click the **Deploy to Render** button in `README.md`).
+2. Render automatically reads `render.yaml`, provisions a free managed PostgreSQL database (`docudetect-db`), builds `Dockerfile.lite` (~197 MB runtime RAM, fitting inside Render's 512 MB free tier with the pre-trained `Stylometric+TFIDF+XGBoost-isotonic` text detector, Tesseract OCR, OpenCV ELA/FFT image forensics, TF-IDF RAG, and ReportLab PDF export), and exposes a permanent `https://docudetect-ai.onrender.com` URL.
+3. Optional: add `GEMINI_API_KEY` in Render Environment Variables for live Google Gemini RAG explanations.
+4. Share either the Render URL directly or `https://satyamkori.github.io/docudetect-ai/?api=https://your-service.onrender.com/api`.
 
 ### Option B: Hugging Face Spaces (Free 16 GB RAM Docker Space)
 1. Create a new **Docker Space** on Hugging Face Spaces and push this repository (`Dockerfile` at root defaults to `PORT=7860`).

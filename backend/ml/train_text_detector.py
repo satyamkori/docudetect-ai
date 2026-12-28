@@ -358,8 +358,9 @@ def train_pipeline(args: argparse.Namespace) -> None:
     joblib.dump(calibrated_clf, out_dir / "xgb_calibrated.joblib")
     joblib.dump({"vectorizer": vectorizer, "svd": svd}, out_dir / "tfidf_svd.joblib")
 
+    backbone_label = args.pretrained_detector or (args.backbone if transformer_dir else ("MiniLM+Stylometric+TFIDF" if embedder is not None else "Stylometric+TFIDF"))
     manifest = {
-        "model_name": f"Hybrid-{args.pretrained_detector or (args.backbone if transformer_dir else 'MiniLM+Stylometric+TFIDF')}+XGBoost-{args.calibration_method}",
+        "model_name": f"Hybrid-{backbone_label}+XGBoost-{args.calibration_method}",
         "trained_at": datetime.now(timezone.utc).isoformat(),
         "dataset_source": args.dataset_source,
         "uses_transformer": transformer_dir is not None,

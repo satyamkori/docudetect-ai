@@ -1,0 +1,38 @@
+# Lightweight Free-Tier Full-Stack Dockerfile (fits in 512 MB RAM: Render / Koyeb / Cloud Run)
+FROM node:20-alpine AS frontend-builder
+WORKDIR /frontend
+COPY frontend/package.json frontend/package-lock.json* ./
+RUN npm ci
+COPY frontend/ .
+RUN npm run build
+
+FROM python:3.11-slim
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tesseract-ocr \
+    libtesseract-dev \
+    libgl1 \
+    libglib2.0-0 \
+    libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY backend/requirements-lite.txt ./requirements-lite.txt
+RUN pip install --no-cache-dir --default-timeout=180 --retries=5 -r requirements-lite.txt
+
+COPY backend/ .
+COPY --from=frontend-builder /frontend/dist /app/static_frontend
+
+# Include the pre-trained 6.7 MB calibrated XGBoost text detector bundle for instant free-tier inference
+RUN useradd -m -u 1000 appuser \
+    && mkdir -p /app/storage/uploads /app/storage/reports /app/storage/rag_index /app/models/text_detector \
+    && cp -r /app/models_lite/text_detector/* /app/models/text_detector/ \
+    && chown -R appuser:appuser /app
+
+USER appuser
+ENV HOME=/home/appuser \
+    PORT=7860
+
+EXPOSE 7860
+
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}"]

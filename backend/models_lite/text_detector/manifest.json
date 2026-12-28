@@ -1,0 +1,13 @@
+{
+  "model_name": "Stylometric+TFIDF+XGBoost-isotonic",
+  "trained_at": "2026-12-28T18:40:56.969337+00:00",
+  "dataset_source": "hf_raid",
+  "uses_transformer": false,
+  "transformer_backbone": null,
+  "uses_sentence_embeddings": false,
+  "embedding_model": null,
+  "calibration_method": "isotonic",
+  "train_samples": 2400,
+  "calibration_samples": 800,
+  "heldout_test_samples": 800
+}
